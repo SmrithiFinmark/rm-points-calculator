@@ -1,0 +1,491 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RM Points Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['ui-sans-serif', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth transitions for bars and elements */
+        .transition-all { transition: all 500ms cubic-bezier(0.4, 0, 0.2, 1); }
+        /* Hide default number input arrows */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-white to-slate-100 min-h-screen font-sans text-slate-900">
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        
+        <div class="flex items-center justify-between mb-10">
+            <div>
+                <div class="flex items-center gap-3 mb-1">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">RM Points Calculator</h1>
+                </div>
+                <p class="text-slate-500 text-sm ml-[52px]">Calculate your reward points based on closings</p>
+            </div>
+            <button onclick="handleReset()" class="flex items-center text-sm font-medium text-slate-400 hover:text-slate-600 transition-colors px-3 py-1.5 rounded-lg hover:bg-slate-100">
+                <svg class="w-4 h-4 mr-1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></svg>
+                Reset
+            </button>
+        </div>
+
+        <div class="mb-8 grid sm:grid-cols-2 gap-5">
+            <div id="banner-philippines" class="relative overflow-hidden rounded-2xl p-6 text-white transition-all bg-gradient-to-br from-slate-600 to-slate-700 shadow-sm">
+                <div class="absolute top-0 right-0 w-32 h-32 opacity-10 pointer-events-none select-none">
+                    <span class="text-9xl">🌴</span>
+                </div>
+                <div id="lock-philippines" class="flex items-center gap-2 mb-2">
+                    <svg id="icon-lock-ph" class="w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    <span id="text-lock-ph" class="text-xs font-bold uppercase tracking-widest text-slate-400">10 more pts to unlock</span>
+                </div>
+                <div class="flex items-center gap-3 mb-1">
+                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 2 22"></path><path d="M2 2h20v20"></path></svg>
+                    <h3 class="text-xl font-bold">Trip to Philippines</h3>
+                </div>
+                <p id="sub-ph" class="text-sm font-medium text-slate-400">3 Nights · 4 Days · All Expenses</p>
+                <div class="mt-4">
+                    <div class="flex justify-between text-xs mb-1.5">
+                        <span id="label-ph-progress" class="text-slate-400">Points from Insurance + Investment</span>
+                        <span id="text-ph-progress" class="font-bold">0 / 10</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-white/20">
+                        <div id="bar-ph" class="h-2 rounded-full bg-slate-400 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="banner-iphone" class="relative overflow-hidden rounded-2xl p-6 text-white transition-all bg-gradient-to-br from-slate-600 to-slate-700 shadow-sm">
+                <div class="absolute top-0 right-0 w-32 h-32 opacity-10 pointer-events-none select-none">
+                    <span class="text-9xl">📱</span>
+                </div>
+                <div id="lock-iphone" class="flex items-center gap-2 mb-2">
+                    <svg id="icon-lock-ip" class="w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    <span id="text-lock-ip" class="text-xs font-bold uppercase tracking-widest text-slate-400">25 more pts to unlock</span>
+                </div>
+                <div class="flex items-center gap-3 mb-1">
+                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                    <h3 class="text-xl font-bold">iPhone Reward</h3>
+                </div>
+                <p id="sub-ip" class="text-sm font-medium text-slate-400">Latest iPhone · Yours to Keep</p>
+                <div class="mt-4">
+                    <div class="flex justify-between text-xs mb-1.5">
+                        <span id="label-ip-progress" class="text-slate-400">Total Points</span>
+                        <span id="text-ip-progress" class="font-bold">0 / 25</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-white/20">
+                        <div id="bar-ip" class="h-2 rounded-full bg-slate-400 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid lg:grid-cols-5 gap-8">
+            <div class="lg:col-span-3 space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex items-center gap-2.5 mb-5">
+                        <span class="text-lg">🛡️</span>
+                        <h2 class="text-base font-semibold text-slate-800">Insurance</h2>
+                        <span class="ml-auto text-[11px] text-slate-400 font-medium">1 point per $15K</span>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1.5">Actual Value</label>
+                            <div class="relative rounded-lg shadow-sm">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><span class="text-slate-400 text-sm">$</span></div>
+                                <input type="number" id="ins-actual" oninput="calculatePoints()" class="block w-full pl-7 pr-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent" placeholder="0">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1.5">Pipeline Value</label>
+                            <div class="relative rounded-lg shadow-sm">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><span class="text-slate-400 text-sm">$</span></div>
+                                <input type="number" id="ins-pipeline" oninput="calculatePoints()" class="block w-full pl-7 pr-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent" placeholder="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex items-center gap-2.5 mb-5">
+                        <span class="text-lg">📈</span>
+                        <h2 class="text-base font-semibold text-slate-800">Investment</h2>
+                        <span class="ml-auto text-[11px] text-slate-400 font-medium">1 point per $25K</span>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1.5">Actual Value</label>
+                            <div class="relative rounded-lg shadow-sm">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><span class="text-slate-400 text-sm">$</span></div>
+                                <input type="number" id="inv-actual" oninput="calculatePoints()" class="block w-full pl-7 pr-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent" placeholder="0">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1.5">Pipeline Value</label>
+                            <div class="relative rounded-lg shadow-sm">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><span class="text-slate-400 text-sm">$</span></div>
+                                <input type="number" id="inv-pipeline" oninput="calculatePoints()" class="block w-full pl-7 pr-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent" placeholder="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="card-aum" class="bg-white rounded-2xl border border-dashed border-slate-300 opacity-60 p-6 shadow-sm transition-all">
+                    <div class="flex items-center gap-2.5 mb-5">
+                        <span class="text-lg">🏦</span>
+                        <h2 class="text-base font-semibold text-slate-800">AUM</h2>
+                        <span id="tag-aum-rule" class="ml-auto text-[11px] text-slate-400 font-medium">🔒 Unlocks at 10 pts (Insurance + Investment)</span>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1.5">Actual Value</label>
+                            <div class="relative rounded-lg shadow-sm">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><span class="text-slate-400 text-sm">$</span></div>
+                                <input type="number" id="aum-actual" oninput="calculatePoints()" class="block w-full pl-7 pr-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent" placeholder="0" disabled>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1.5">Pipeline Value</label>
+                            <div class="relative rounded-lg shadow-sm">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><span class="text-slate-400 text-sm">$</span></div>
+                                <input type="number" id="aum-pipeline" oninput="calculatePoints()" class="block w-full pl-7 pr-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent" placeholder="0" disabled>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="alert-aum-locked" class="mt-4 text-xs text-slate-500 bg-slate-50 rounded-lg p-3">
+                        Reach 10 points from Insurance and Investment combined to unlock AUM points.
+                        <span class="font-semibold text-slate-700">Current: <span id="current-level1-pts">0</span> / 10</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-5">
+                <div class="bg-blue-50/50 rounded-2xl border border-blue-100 p-5 flex items-start justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-blue-600 text-sm font-semibold uppercase tracking-wider">Insurance</span>
+                        </div>
+                        <p id="total-ins-display" class="text-xs text-slate-400 font-medium">$0 total</p>
+                    </div>
+                    <span id="points-ins" class="text-4xl font-bold text-blue-600">0</span>
+                </div>
+
+                <div class="bg-emerald-50/50 rounded-2xl border border-emerald-100 p-5 flex items-start justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-emerald-600 text-sm font-semibold uppercase tracking-wider">Investment</span>
+                        </div>
+                        <p id="total-inv-display" class="text-xs text-slate-400 font-medium">$0 total</p>
+                    </div>
+                    <span id="points-inv" class="text-4xl font-bold text-emerald-600">0</span>
+                </div>
+
+                <div id="card-score-aum" class="bg-slate-50 rounded-2xl border border-slate-100 p-5 flex items-start justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span id="title-score-aum" class="text-slate-400 text-sm font-semibold uppercase tracking-wider">AUM</span>
+                            <span class="text-[10px] bg-slate-200 text-slate-600 font-bold px-1.5 py-0.5 rounded">MAX 10</span>
+                        </div>
+                        <p id="total-aum-display" class="text-xs text-slate-400 font-medium">Locked — need 10 pts to unlock</p>
+                    </div>
+                    <span id="points-aum" class="text-4xl font-bold text-slate-400">0</span>
+                </div>
+
+                <div class="bg-slate-900 rounded-2xl p-6 text-white shadow-xl">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Total Points</h3>
+                    <p id="grand-total-pts" class="text-5xl font-bold tracking-tight">0</p>
+                    
+                    <div class="mt-5 pt-5 border-t border-slate-700">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                                <span class="text-sm font-medium text-slate-300">iPhone Reward</span>
+                            </div>
+                            <span id="text-iphone-progress-footer" class="text-xs text-slate-500 font-medium">0 / 25</span>
+                        </div>
+                        <div class="w-full bg-slate-700 h-2.5 rounded-full overflow-hidden">
+                            <div id="bar-iphone-footer" class="bg-indigo-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p id="iphone-eligibility-msg" class="mt-3 text-xs text-slate-500">
+                            25 more points to go
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-2.5">
+                <svg class="w-5 h-5 text-amber-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <h2 class="text-base font-semibold text-slate-800">How Points Work</h2>
+            </div>
+            <div class="p-6">
+                <div class="grid sm:grid-cols-3 gap-6 mb-6">
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-lg">🛡️</span>
+                            <h3 class="font-semibold text-slate-800">Insurance</h3>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm text-slate-600">
+                            <span class="text-blue-500 font-bold">›</span>
+                            <span><span class="font-semibold text-slate-800">$15,000</span> = 1 Point</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm text-slate-600">
+                            <span class="text-blue-500 font-bold">›</span>
+                            <span>No cap — unlimited closings</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm text-slate-600">
+                            <span class="text-blue-500 font-bold">›</span>
+                            <span>Actual + Pipeline values count</span>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-lg">📈</span>
+                            <h3 class="font-semibold text-slate-800">Investment</h3>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm text-slate-600">
+                            <span class="text-emerald-500 font-bold">›</span>
+                            <span><span class="font-semibold text-slate-800">$25,000</span> = 1 Point</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm text-slate-600">
+                            <span class="text-emerald-500 font-bold">›</span>
+                            <span>No cap — unlimited closings</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm text-slate-600">
+                            <span class="text-emerald-500 font-bold">›</span>
+                            <span>Actual + Pipeline values count</span>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-lg">🏦</span>
+                            <h3 class="font-semibold text-slate-800">AUM</h3>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm text-slate-600">
+                            <span class="text-violet-500 font-bold">›</span>
+                            <span><span class="font-semibold text-slate-800">$500,000</span> = 1 Point</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm text-slate-600">
+                            <span class="text-violet-500 font-bold">›</span>
+                            <span>Unlocks at <span class="font-semibold text-slate-800">10 points</span> (Ins. + Inv.)</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm text-slate-600">
+                            <span class="text-violet-500 font-bold">›</span>
+                            <span>Capped at <span class="font-semibold text-slate-800">max 10 points</span></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t border-slate-100 pt-5 grid sm:grid-cols-2 gap-4">
+                    <div class="flex items-start gap-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl p-4 border border-emerald-100">
+                        <span class="text-2xl mt-0.5">🌴</span>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-800">Philippines Trip Reward</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Achieve <span class="font-semibold text-emerald-700">10 points</span> from Insurance + Investment combined to win a 3 Nights 4 Days trip to the Philippines.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 bg-gradient-to-r from-violet-50 to-indigo-50 rounded-xl p-4 border border-violet-100">
+                        <span class="text-2xl mt-0.5">📱</span>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-800">iPhone Reward</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Achieve <span class="font-semibold text-violet-700">25 total points</span> across all categories (Insurance + Investment + AUM) to win the latest iPhone.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Matching rule variables to code-base config ($150k / $250k as per structural text layouts)
+        const INSURANCE_PER_POINT = 15000; 
+        const INVESTMENT_PER_POINT = 25000;
+        const AUM_PER_POINT = 500000;
+        const AUM_LEVEL2_THRESHOLD = 10;
+        const AUM_MAX_POINTS = 10;
+        const IPHONE_THRESHOLD = 25;
+
+        // SVG strings to dynamic substitution
+        const lockIcon = `<svg class="w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
+        const unlockIcon = `<svg class="w-4 h-4 text-emerald-200" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>`;
+        const unlockIconVio = `<svg class="w-4 h-4 text-violet-200" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>`;
+
+        function calculatePoints() {
+            // Get raw numerical input values safely
+            const insActual = parseFloat(document.getElementById('ins-actual').value) || 0;
+            const insPipeline = parseFloat(document.getElementById('ins-pipeline').value) || 0;
+            const invActual = parseFloat(document.getElementById('inv-actual').value) || 0;
+            const invPipeline = parseFloat(document.getElementById('inv-pipeline').value) || 0;
+            const aumActual = parseFloat(document.getElementById('aum-actual').value) || 0;
+            const aumPipeline = parseFloat(document.getElementById('aum-pipeline').value) || 0;
+
+            // Total Volume calculations
+            const insuranceTotal = insActual + insPipeline;
+            const investmentTotal = invActual + invPipeline;
+            const aumTotal = aumActual + aumPipeline;
+
+            // Score metrics
+            const insurancePoints = Math.floor(insuranceTotal / INSURANCE_PER_POINT);
+            const investmentPoints = Math.floor(investmentTotal / INVESTMENT_PER_POINT);
+            const level1Points = insurancePoints + investmentPoints;
+
+            // Operational Level-2 Unlocking Guard Checks
+            const isLevel2Unlocked = level1Points >= AUM_LEVEL2_THRESHOLD;
+            
+            // Toggle input elements accessibility state based on rule prerequisites
+            document.getElementById('aum-actual').disabled = !isLevel2Unlocked;
+            document.getElementById('aum-pipeline').disabled = !isLevel2Unlocked;
+
+            // Secondary processing blocks
+            const rawAumPoints = isLevel2Unlocked ? Math.floor(aumTotal / AUM_PER_POINT) : 0;
+            const aumPoints = Math.min(rawAumPoints, AUM_MAX_POINTS);
+            const totalPoints = insurancePoints + investmentPoints + aumPoints;
+            const isIphoneEligible = totalPoints >= IPHONE_THRESHOLD;
+
+            // UI Upgrades: Dynamic Labels Text Rendering Updates
+            document.getElementById('total-ins-display').innerText = `$${insuranceTotal.toLocaleString()} total`;
+            document.getElementById('total-inv-display').innerText = `$${investmentTotal.toLocaleString()} total`;
+            document.getElementById('points-ins').innerText = insurancePoints;
+            document.getElementById('points-inv').innerText = investmentPoints;
+            document.getElementById('grand-total-pts').innerText = totalPoints;
+
+            // AUM Area Layout updates matching logic state triggers
+            const cardAum = document.getElementById('card-aum');
+            const alertAumLocked = document.getElementById('alert-aum-locked');
+            const tagAumRule = document.getElementById('tag-aum-rule');
+            const pointsAumElement = document.getElementById('points-aum');
+            const cardScoreAum = document.getElementById('card-score-aum');
+            const titleScoreAum = document.getElementById('title-score-aum');
+            const totalAumDisplay = document.getElementById('total-aum-display');
+
+            if (isLevel2Unlocked) {
+                cardAum.className = "bg-white rounded-2xl border border-slate-200 p-6 shadow-sm transition-all opacity-100";
+                if(alertAumLocked) alertAumLocked.classList.add('hidden');
+                tagAumRule.innerText = "1 point per $500K · Max 10 pts";
+                
+                pointsAumElement.innerText = aumPoints;
+                pointsAumElement.className = "text-4xl font-bold text-violet-600";
+                cardScoreAum.className = "bg-violet-50/50 rounded-2xl border border-violet-100 p-5 flex items-start justify-between";
+                titleScoreAum.className = "text-violet-600 text-sm font-semibold uppercase tracking-wider";
+                totalAumDisplay.innerText = `$${aumTotal.toLocaleString()} total`;
+            } else {
+                cardAum.className = "bg-white rounded-2xl border border-dashed border-slate-300 opacity-60 p-6 shadow-sm transition-all";
+                if(alertAumLocked) alertAumLocked.classList.remove('hidden');
+                document.getElementById('current-level1-pts').innerText = level1Points;
+                tagAumRule.innerText = "🔒 Unlocks at 10 pts (Insurance + Investment)";
+                
+                pointsAumElement.innerText = "0";
+                pointsAumElement.className = "text-4xl font-bold text-slate-400";
+                cardScoreAum.className = "bg-slate-50 rounded-2xl border border-slate-100 p-5 flex items-start justify-between";
+                titleScoreAum.className = "text-slate-400 text-sm font-semibold uppercase tracking-wider";
+                totalAumDisplay.innerText = "Locked — need 10 pts to unlock";
+            }
+
+            // Top Philippines Progress Top Banner processing pipeline
+            const bannerPh = document.getElementById('banner-philippines');
+            const lockPh = document.getElementById('lock-philippines');
+            const subPh = document.getElementById('sub-ph');
+            const labelPhProgress = document.getElementById('label-ph-progress');
+            const textPhProgress = document.getElementById('text-ph-progress');
+            const barPh = document.getElementById('bar-ph');
+
+            const phPointsClamped = Math.min(level1Points, 10);
+            const phPercentage = (phPointsClamped / 10) * 100;
+            textPhProgress.innerText = `${phPointsClamped} / 10`;
+            barPh.style.width = `${phPercentage}%`;
+
+            if (level1Points >= 10) {
+                bannerPh.className = "relative overflow-hidden rounded-2xl p-6 text-white transition-all bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg shadow-emerald-200";
+                lockPh.innerHTML = `${unlockIcon} <span class="text-xs font-bold uppercase tracking-widest text-emerald-200">Reward Unlocked! 🎉</span>`;
+                subPh.className = "text-sm font-medium text-emerald-100";
+                labelPhProgress.className = "text-emerald-100";
+                barPh.className = "h-2 rounded-full bg-white transition-all duration-500";
+            } else {
+                bannerPh.className = "relative overflow-hidden rounded-2xl p-6 text-white transition-all bg-gradient-to-br from-slate-600 to-slate-700 shadow-sm";
+                lockPh.innerHTML = `${lockIcon} <span class="text-xs font-bold uppercase tracking-widest text-slate-400">${10 - level1Points} more pts to unlock</span>`;
+                subPh.className = "text-sm font-medium text-slate-400";
+                labelPhProgress.className = "text-slate-400";
+                barPh.className = "h-2 rounded-full bg-slate-400 transition-all duration-500";
+            }
+
+            // Top iPhone Progress Top Banner processing pipeline 
+            const bannerIp = document.getElementById('banner-iphone');
+            const lockIp = document.getElementById('lock-iphone');
+            const subIp = document.getElementById('sub-ip');
+            const labelIpProgress = document.getElementById('label-ip-progress');
+            const textIpProgress = document.getElementById('text-ip-progress');
+            const barIp = document.getElementById('bar-ip');
+
+            const ipPercentage = Math.min((totalPoints / IPHONE_THRESHOLD) * 100, 100);
+            textIpProgress.innerText = `${totalPoints} / ${IPHONE_THRESHOLD}`;
+            barIp.style.width = `${ipPercentage}%`;
+
+            if (isIphoneEligible) {
+                bannerIp.className = "relative overflow-hidden rounded-2xl p-6 text-white transition-all bg-gradient-to-br from-violet-500 to-indigo-600 shadow-lg shadow-violet-200";
+                lockIp.innerHTML = `${unlockIconVio} <span class="text-xs font-bold uppercase tracking-widest text-violet-200">Reward Unlocked! 🎉</span>`;
+                subIp.className = "text-sm font-medium text-violet-100";
+                labelIpProgress.className = "text-violet-100";
+                barIp.className = "h-2 rounded-full bg-white transition-all duration-500";
+            } else {
+                bannerIp.className = "relative overflow-hidden rounded-2xl p-6 text-white transition-all bg-gradient-to-br from-slate-600 to-slate-700 shadow-sm";
+                lockIp.innerHTML = `${lockIcon} <span class="text-xs font-bold uppercase tracking-widest text-slate-400">${IPHONE_THRESHOLD - totalPoints} more pts to unlock</span>`;
+                subIp.className = "text-sm font-medium text-slate-400";
+                labelIpProgress.className = "text-slate-400";
+                barIp.className = "h-2 rounded-full bg-slate-400 transition-all duration-500";
+            }
+
+            // Footer / Total panel specific elements configuration parameters
+            document.getElementById('text-iphone-progress-footer').innerText = `${totalPoints} / ${IPHONE_THRESHOLD}`;
+            document.getElementById('bar-iphone-footer').style.width = `${ipPercentage}%`;
+            const eligibilityMsg = document.getElementById('iphone-eligibility-msg');
+            
+            if (isIphoneEligible) {
+                eligibilityMsg.className = "mt-3 text-sm font-semibold text-emerald-400 flex items-center gap-1.5";
+                eligibilityMsg.innerText = "🎉 Congratulations! You're eligible for an iPhone!";
+            } else {
+                const pointsNeeded = IPHONE_THRESHOLD - totalPoints;
+                eligibilityMsg.className = "mt-3 text-xs text-slate-500";
+                eligibilityMsg.innerText = `${pointsNeeded} more point${pointsNeeded !== 1 ? 's' : ''} to go`;
+            }
+        }
+
+        function handleReset() {
+            // Nullify data values across selectors directly
+            document.getElementById('ins-actual').value = '';
+            document.getElementById('ins-pipeline').value = '';
+            document.getElementById('inv-actual').value = '';
+            document.getElementById('inv-pipeline').value = '';
+            document.getElementById('aum-actual').value = '';
+            document.getElementById('aum-pipeline').value = '';
+            
+            // Recalculate dashboard structures based on native state parameters clear conditions
+            calculatePoints();
+        }
+
+        // Run calculations once on startup initialization frame phase
+        window.onload = calculatePoints;
+    </script>
+</body>
+</html>
